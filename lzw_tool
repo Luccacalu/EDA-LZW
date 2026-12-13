@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# lzw_tool - compressor/descompressor LZW (códigos de 12 bits)
+
+import sys
+
+from lzw.compressor import comprimir
+from lzw.depuracao import RastroCompressao, RastroDescompressao
+from lzw.descompressor import descomprimir
+from lzw.formato import ArquivoMalformado
+
+USO = "uso: lzw_tool [--debug] <--com|--desc> <arquivo_entrada> <arquivo_saida>"
+
+SAIDA_OK = 0
+SAIDA_ERRO = 1 # arquivo inexistente, comprimido malformado, etc.
+SAIDA_USO_INVALIDO = 2 # parâmetros inválidos
+
+
+def erro(mensagem, codigo_de_saida):
+    print("lzw_tool: erro: " + mensagem, file=sys.stderr)
+    return codigo_de_saida
+
+
+def main(argumentos):
+    # [--debug] <MODO> <entrada> <saida>
+    depurar = False
+    if len(argumentos) > 0 and argumentos[0] == "--debug":
+        depurar = True
+        argumentos = argumentos[1:]
+
+    if len(argumentos) != 3 or argumentos[0] not in ("--com", "--desc"):
+        print(USO, file=sys.stderr)
+        return erro("parâmetros inválidos", SAIDA_USO_INVALIDO)
+
+    modo, caminho_entrada, caminho_saida = argumentos
+
+    # lê o arquivo inteiro (até 20 MB)
+    try:
+        with open(caminho_entrada, "rb") as arquivo:
+            conteudo = arquivo.read()
+    except OSError as e:
+        return erro("não foi possível ler '%s': %s" % (caminho_entrada, e.strerror), SAIDA_ERRO)
+
+    try:
+        if modo == "--com":
+            resultado = comprimir(conteudo, RastroCompressao() if depurar else None)
+        else:
+            resultado = descomprimir(conteudo, RastroDescompressao() if depurar else None)
+    except ArquivoMalformado as e:
+        return erro("arquivo comprimido malformado: %s" % e, SAIDA_ERRO)
+
+    # só grava a saída se deu tudo certo
+    try:
+        with open(caminho_saida, "wb") as arquivo:
+            arquivo.write(resultado)
+    except OSError as e:
+        return erro("não foi possível gravar '%s': %s" % (caminho_saida, e.strerror), SAIDA_ERRO)
+
+    return SAIDA_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
