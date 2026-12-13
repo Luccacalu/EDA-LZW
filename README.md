@@ -42,7 +42,7 @@ O Makefile tem também o alvo `make clean`, que remove os `__pycache__`.
 
 ## Versão implementada
 
-**Largura fixa de 12 bits** (versão básica): todo código ocupa exatamente 12 bits, então o dicionário tem 4096 entradas (códigos 0 a 4095). Os códigos 0~255 são os próprios bytes (raízes). Os códigos 256~4095 são vistos durante a compressão.
+**Largura fixa de 12 bits** (versão básica): todo código ocupa exatamente 12 bits, então o dicionário tem 4096 entradas (códigos 0 a 4095). Os códigos 0~255 são os próprios bytes (raízes). Os códigos 256~4095 são aprendidos durante a compressão.
 
 ## Organização do código
 
@@ -68,7 +68,7 @@ O código lido pode ser exatamente o da entrada que ainda está sendo criada, as
 
 Quando a entrada de código 4095 é cadastrada, o dicionário está cheio e é **reiniciado**: ficam apenas as 256 raízes e o aprendizado recomeça em 256. Nenhum código especial é transmitido, assim o compressor e descompressor aplicam a regra no mesmo ponto.
 
-- Compressor: logo depois de cadastrar a entrada 4095 (ou seja, após emitir o 3840 código desde o último reset), limpa a tabela hash e volta ao próximo código livre para 256.
+- Compressor: logo depois de cadastrar a entrada 4095 (ou seja, após emitir o 3840º código desde o último reset), limpa a tabela hash e volta ao próximo código livre para 256.
 - Descompressor: como cadastra um passo atrás, a entrada 4095 só é criada ao ler o código seguinte (o 3841). Logo depois de criá-la (vetor com 4096 posições), apaga as posições 256 a 4095. O código lido nesse passo é sempre uma raiz (o compressor acabou de reiniciar), então a decodificação não depende do reset.
 
 ## Formato do arquivo comprimido
@@ -129,7 +129,7 @@ Taxa = tamanho comprimido / tamanho original (menor é melhor). Cada arquivo foi
 | Categoria        | Arquivo                                               | Original (bytes) | Comprimido (bytes) | Taxa   | Comprimir (s) | Descomprimir (s) |
 |------------------|-------------------------------------------------------|-----------------:|-------------------:|-------:|--------------:|-----------------:|
 | Com redundância  | texto (1 MB)                                          |        1.000.000 |            385.081 |  0,385 |          0,43 |             0,40 |
-| Com redundância  | código-fonte (.py do projeto)                       |           18.213 |              9.785 |  0,537 |          0,05 |             0,05 |
+| Com redundância  | código-fonte (.py do projeto)                         |           14.063 |              7.574 |  0,539 |          0,05 |             0,05 |
 | Com redundância  | imagem BMP 512x512                                    |          786.486 |            131.051 |  0,167 |          0,22 |             0,17 |
 | Já comprimido    | bytes aleatórios (1 MB)                               |        1.000.000 |          1.458.253 |  1,458 |          0,78 |             1,02 |
 | Borda            | arquivo vazio                                         |                0 |                 14 |    n/a |          0,04 |             0,04 |
