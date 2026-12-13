@@ -1,7 +1,6 @@
 # Compressão de dados pelo método LZW
 
-Trabalho de MATA54 (Estruturas de Dados e Algoritmos II): compressor e descompressor de
-arquivos baseados no algoritmo LZW, em Python 3.12, sem nenhuma lib de compressão.
+Trabalho de MATA54 (Estruturas de Dados e Algoritmos II): compressor e descompressor de arquivos baseados no algoritmo LZW, em Python 3.12, sem nenhuma lib de compressão.
 
 ## Autor - Componente
 
@@ -21,8 +20,9 @@ Comando:
 ./lzw_tool [--debug] <MODO> <arquivo_entrada> <arquivo_saida>
 ```
 Modo:
-`--com`  : comprime `arquivo_entrada` e grava em `arquivo_saida`
-`--desc` : descomprime `arquivo_entrada` e restaura os dados em `arquivo_saida`
+
+- `--com`  : comprime `arquivo_entrada` e grava em `arquivo_saida`
+- `--desc` : descomprime `arquivo_entrada` e restaura os dados em `arquivo_saida`
 
 ----------
 
@@ -44,7 +44,7 @@ O Makefile tem também o alvo `make clean`, que remove os `__pycache__`.
 
 ## Versão implementada
 
-**Largura fixa de 12 bits** (versão básica): todo código ocupa exatamente 12 bits, então o dicionário tem 4096 entradas (códigos 0 a 4095). Os códigos 0~255 são os próprios bytes (raízes). Os códigos 256~4095 são aprendidos durante a compressão.
+**Largura fixa de 12 bits** (versão básica): todo código ocupa exatamente 12 bits, então o dicionário tem 4096 entradas (códigos 0 a 4095). Os códigos 0-255 são os próprios bytes (raízes). Os códigos 256-4095 são aprendidos durante a compressão.
 
 ## Organização do código
 
@@ -71,7 +71,7 @@ O código lido pode ser exatamente o da entrada que ainda está sendo criada, as
 Quando a entrada de código 4095 é cadastrada, o dicionário está cheio e é **reiniciado**: ficam apenas as 256 raízes e o aprendizado recomeça em 256. Nenhum código especial é transmitido, assim o compressor e descompressor aplicam a regra no mesmo ponto.
 
 - Compressor: logo depois de cadastrar a entrada 4095 (ou seja, após emitir o 3840º código desde o último reset), limpa a tabela hash e volta ao próximo código livre para 256.
-- Descompressor: como cadastra um passo atrás, a entrada 4095 só é criada ao ler o código seguinte (o 3841). Logo depois de criá-la (vetor com 4096 posições), apaga as posições 256 a 4095. O código lido nesse passo é sempre uma raiz (o compressor acabou de reiniciar), então a decodificação não depende do reset.
+- Descompressor: como cadastra um passo atrás, a entrada 4095 só é criada ao ler o código seguinte (o 3841). Logo depois de criá-la (vetor com 4096 posições), apaga as posições 256 a 4095. O código anterior é mantido após o reset, então o código seguinte cria a entrada 256. O código lido nesse passo é sempre uma raiz (o compressor acabou de reiniciar), então a decodificação não depende do reset.
 
 ## Formato do arquivo comprimido
 
