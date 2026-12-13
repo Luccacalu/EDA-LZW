@@ -2,6 +2,8 @@
 
 Trabalho de MATA54 (Estruturas de Dados e Algoritmos II): compressor e descompressor de arquivos baseados no algoritmo LZW, em Python 3.12, sem nenhuma lib de compressão.
 
+[https://exemplo.com](https://github.com/Luccacalu/EDA-LZW.git)
+
 ## Autor - Componente
 
 Lucca Giovanni Lobo Gonçalves - Luccacalu - 222215082
